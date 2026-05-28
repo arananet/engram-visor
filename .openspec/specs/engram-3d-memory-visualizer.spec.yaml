@@ -1,0 +1,81 @@
+title: "engram 3d memory visualizer"
+slug: "engram-3d-memory-visualizer"
+type: feature
+status: review
+
+author: "arananet"
+created_at: "2026-05-28"
+updated_at: "2026-05-28"
+
+roles:
+  implementer: "@arananet"
+  reviewer: "@arananet"
+  qa: "@arananet"
+  product_owner: "@arananet"
+
+description: |
+  A browser-based 3D visualizer for the persistent-memory backend
+  engram (https://github.com/Gentleman-Programming/engram). Engram stores
+  AI-agent memory as Observations (with what/why/where/learned metadata),
+  grouped by Topics, ordered by Sessions, with optional Conflict relations
+  between observations. This visualizer fetches that data over engram's
+  HTTP API and renders it as a navigable galaxy/nebula in Three.js: each
+  observation is a glowing point (a "memory slot"), each topic is a
+  nebula cluster, each session is a concentric orbital ring, and each
+  conflict relation is a bright edge between two points. The goal is to
+  give engram users a tactile, exploratory way to browse what their
+  agents have remembered — something the existing CLI / TUI cannot do.
+
+acceptance_criteria:
+  - "Given a reachable engram HTTP API URL, when the user clicks Connect, then observations, topics, sessions, and conflict relations are fetched and rendered in a single 3D scene within 3 seconds for datasets up to 5,000 observations."
+  - "Given the rendered scene, when the user hovers a point, then a tooltip appears showing the observation's title and topic; when they click it, the camera focuses and an info panel shows the full content + what/why/where/learned + session timestamp."
+  - "Given topics in the data, when the scene is built, then each topic is a visually distinct nebula cluster (color + spatial cluster) and observations belonging to that topic are positioned inside the cluster's bounding sphere."
+  - "Given conflict relations in the data, when the scene is built, then each conflict pair is drawn as a line/edge between the two observation points, visually distinct from cluster geometry."
+  - "Given the rendered scene, when the user uses the filter bar (topic dropdown, session date range, or full-text search), then only observations matching the filter remain visible and the search query is forwarded to engram's FTS5 search endpoint."
+  - "Given an unreachable API URL or an HTTP/network error, when Connect is clicked, then a non-blocking error toast explains the failure (status code or network error) and the previous scene state is preserved."
+  - "Given a successful first load, when the user reloads the page, then the last-used API URL is restored from localStorage."
+
+test_plan:
+  - "Unit test: engramClient.fetchObservations() — mocks fetch and asserts the URL, headers, and that the response is parsed into the expected Observation[] shape."
+  - "Unit test: engramClient error handling — asserts that non-2xx HTTP responses throw an EngramApiError carrying the status code and that network failures throw an EngramNetworkError."
+  - "Unit test: layoutEngine.clusterByTopic() — given a fixture of observations + topics, asserts each observation is placed inside its topic's bounding sphere and topics do not overlap beyond a configurable margin."
+  - "Unit test: layoutEngine.sessionRings() — given observations spanning N sessions, asserts the returned ring radii increase monotonically with session recency."
+  - "Unit test: sceneBuilder.buildConflictEdges() — given a list of conflict relations, asserts one Line segment per pair is added to the returned Group with the expected start/end vertices."
+  - "Unit test: filterState reducer — search/topic/date filters compose correctly and clearing one filter does not clear the others."
+  - "Unit test: localStorage persistence — saving and restoring the API URL round-trips correctly and tolerates a missing/corrupt entry."
+
+qa_notes: |
+  Manual QA in a real browser:
+  - Run `engram serve` locally; confirm the viz connects to the default
+    `http://localhost:8080`.
+  - Seed engram with ~50 observations across 3-4 topics and 2 sessions;
+    confirm clustering, ring layout, and conflict edges are visible.
+  - Drag/orbit/zoom the camera; confirm 60 fps on a mid-range laptop.
+  - Try a deliberately wrong API URL; confirm the error toast and that
+    the prior scene is preserved.
+
+out_of_scope:
+  - "Writing/mutating engram data — this is a read-only viewer; no save/update/delete."
+  - "Authentication / authorization beyond what engram's HTTP API itself enforces."
+  - "VR/AR rendering, mobile-first touch gestures, or accessibility features beyond keyboard focus."
+  - "Embedding-space projection — engram does not use vectors, so no t-SNE/UMAP/PCA is appropriate."
+  - "Server-side rendering or backend caching — the viz is a static SPA."
+
+implementation_skill: null
+
+technical_notes: |
+  - Vanilla TypeScript + Three.js + Vite (no React/framework).
+  - Three.js Points (BufferGeometry + custom point material) for the
+    observation stars; Line segments for conflict edges; Sprites or
+    instanced meshes for the nebula "fog".
+  - OrbitControls for camera; Raycaster for hover/click hit-tests against
+    the Points geometry.
+  - HTTP client = native fetch; types modelled directly from engram's
+    observation / topic / session JSON shapes (see upstream engram API).
+  - API base URL is read from `VITE_ENGRAM_API_URL` at build time and
+    overridable at runtime via the on-screen Connect input (persisted
+    in localStorage).
+  - No backend of our own.
+
+linked_issues: []
+linked_prs: []

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>engram-visor — 3D memory browser for engram</title>
+    <meta
+      name="description"
+      content="3D galaxy/nebula visualizer for engram persistent-memory observations, topics, sessions, and conflict relations."
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <header id="connect-panel" class="panel">
+      <div class="panel-row">
+        <label for="api-url">engram API</label>
+        <input
+          id="api-url"
+          type="url"
+          placeholder="http://localhost:8080"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="connect-btn" type="button">Connect</button>
+        <span id="status-pill" class="pill pill-idle">idle</span>
+      </div>
+    </header>
+
+    <aside id="info-panel" class="panel hidden">
+      <button id="info-close" type="button" aria-label="Close">&times;</button>
+      <h2 id="info-title"></h2>
+      <p class="muted" id="info-meta"></p>
+      <div id="info-body"></div>
+    </aside>
+
+    <nav id="filter-bar" class="panel">
+      <input
+        id="search-input"
+        type="search"
+        placeholder="search memory (FTS5)…"
+        autocomplete="off"
+      />
+      <select id="topic-select">
+        <option value="">all topics</option>
+      </select>
+      <select id="session-select">
+        <option value="">all sessions</option>
+      </select>
+      <span id="counter" class="muted"></span>
+    </nav>
+
+    <div id="toast-container" aria-live="polite"></div>
+
+    <footer id="credit" class="panel muted">
+      memory browser for
+      <a href="https://github.com/Gentleman-Programming/engram" target="_blank" rel="noopener">engram</a>
+      &middot;
+      <a href="https://github.com/arananet/engram-visor" target="_blank" rel="noopener">source</a>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

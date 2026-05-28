@@ -1,0 +1,31 @@
+{
+  "name": "engram-visor",
+  "version": "0.1.0",
+  "description": "3D Three.js galaxy/nebula visualizer for engram persistent-memory observations, topics, sessions, and conflict relations.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://github.com/arananet/engram-visor",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arananet/engram-visor.git"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.169.0",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "vitest": "^2.1.5"
+  }
+}
